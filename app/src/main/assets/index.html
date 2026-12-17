@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="uz"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#06100f"><meta name="description" content="O‘zbekiston tarixiy obidalari bo‘ylab interaktiv raqamli sayohat."><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Tarixiy Obidalar — Digital Museum of Uzbekistan</title>
+<style>
+:root{--ob:#06100f;--em:#0b3d36;--tq:#2bb5a6;--lp:#1f3f8f;--au:#c9a24b;--iv:#f4ecd8;--mut:#a9b8ae;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--sans:-apple-system,"SF Pro Text",system-ui,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+html,body{margin:0;height:100%;background:var(--ob);color:var(--iv);font:16px/1.5 var(--sans);overflow:hidden;-webkit-text-size-adjust:100%}
+#app{position:fixed;inset:0;height:100vh;height:100dvh;display:flex;flex-direction:column}
+#view{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px;padding:0 14px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;margin:0;line-height:1.1}
+body{--fh:132px}body.fmin{--fh:56px}
+.pad{padding:calc(var(--st) + var(--fh)) 16px 24px}body:has(#sheet.on,#viewer.on,#pres.on) #lang{display:none}
+h2{font-size:clamp(26px,7.4vw,34px);margin-bottom:6px}
+.sub{color:var(--mut);margin:0 0 16px}
+#nav{display:flex;background:#081a18f2;border-top:1px solid #c9a24b44;padding-bottom:var(--sb);z-index:20}
+#nav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;color:var(--mut);min-height:56px;padding:0}
+#nav button b{font-size:20px;line-height:1;font-weight:400}
+#nav button.on{color:var(--au)}
+.hero{position:relative;min-height:100%;display:flex;flex-direction:column;justify-content:flex-end;padding:0 20px 28px;background:radial-gradient(120% 70% at 50% 18%,#1f3f8f88,transparent 70%),linear-gradient(#06100f,#0b3d36 70%,#06100f);overflow:hidden}
+.hero .bg{position:absolute;inset:0;opacity:.35;background-size:90px}
+.hero svg.arch{position:absolute;left:50%;top:calc(var(--st) + var(--fh) + 4px);width:min(54vw,240px);transform:translateX(-50%)}
+.hero h1{font-size:clamp(38px,11.5vw,54px);letter-spacing:.01em;position:relative}
+.hero p{position:relative;color:#dfe6d6;max-width:34ch}
+.cta{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border-radius:30px;background:var(--au);color:#1a1405;font-weight:600;margin:6px 10px 6px 0}
+.cta.ghost{background:#ffffff14;color:var(--iv);border:1px solid #c9a24b88}
+.rise{animation:rise .9s cubic-bezier(.2,.7,.2,1) both}@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+#lang{position:fixed;top:calc(var(--st) + 8px);right:10px;z-index:55;display:flex;background:#06100fcc;border:1px solid #c9a24b66;border-radius:22px}
+#lang button{min-height:36px;min-width:42px;padding:0 8px;font-size:13px;color:var(--mut);border-radius:22px}
+#lang button.on{background:var(--au);color:#1a1405;font-weight:700}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:40px;border-radius:20px;border:1px solid #c9a24b55;color:var(--mut);padding:0 16px}
+.chip.on{background:var(--tq);color:#032;border-color:var(--tq);font-weight:600}
+input,select{width:100%;min-height:48px;border-radius:14px;border:1px solid #c9a24b55;background:#0c211e;color:var(--iv);padding:0 14px;font:16px var(--sans);margin-bottom:10px}
+.card{display:flex;gap:12px;align-items:stretch;background:#0c211e;border:1px solid #c9a24b33;border-radius:16px;margin-bottom:12px;overflow:hidden;text-align:left;width:100%;padding:0}
+.card .art{width:104px;min-height:104px;flex:none;border-radius:0}
+.card .tx{flex:1;padding:10px 0;min-width:0}.card h3{font-size:19px}.card small,.meta{color:var(--mut);font-size:13px}
+.heart{align-self:center;font-size:24px;color:var(--au);min-width:48px}
+.art{position:relative;overflow:hidden;background-size:60px;background-color:#0b3d36}
+.art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.art i{position:absolute;left:6px;bottom:4px;font:10px var(--sans);color:#f4ecd8aa;font-style:normal;background:#0008;padding:1px 6px;border-radius:8px}
+.card .art i{display:none}
+#sheet,#viewer,#pres{position:fixed;inset:0;z-index:50;background:var(--ob);overflow-y:auto;-webkit-overflow-scrolling:touch;display:none}
+#sheet.on,#viewer.on,#pres.on{display:block}
+.top{position:sticky;top:0;z-index:5;display:flex;justify-content:flex-end;padding:calc(var(--st) + 6px) 8px 6px;background:linear-gradient(#06100f,#06100f00)}
+.sheetart{height:min(44vh,330px)}
+.body{padding:16px 18px calc(var(--sb) + 36px)}
+.badge{display:inline-block;border:1px solid var(--au);color:var(--au);border-radius:12px;padding:0 10px;font-size:12px;margin:6px 6px 6px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.btn{border:1px solid #c9a24b88;border-radius:24px;padding:0 18px;min-height:46px}.btn.on{background:var(--au);color:#1a1405;font-weight:600}
+.box{background:#0c211e;border:1px solid #c9a24b33;border-radius:14px;padding:14px;margin:10px 0}
+.tl{border-left:2px solid var(--au);margin-left:8px;padding-left:16px}
+.tl button{display:block;text-align:left;width:100%;padding:8px 0 14px;min-height:60px}.tl b{color:var(--au);font-family:var(--serif);font-size:20px}
+table{width:100%;border-collapse:collapse}td{padding:8px 4px;border-bottom:1px solid #c9a24b22;vertical-align:top}td:first-child{color:var(--mut);width:34%}
+.opt{display:block;width:100%;text-align:left;border:1px solid #c9a24b55;border-radius:14px;margin:8px 0;min-height:52px;padding:8px 14px}
+.opt.ok{background:#14624f;border-color:var(--tq)}.opt.bad{background:#6b2330;border-color:#c55}
+#fps{position:fixed;top:calc(var(--st) + 8px);left:8px;z-index:60;background:#06100fe6;border:1px solid #2bb5a688;border-radius:14px;font:11px/1.35 ui-monospace,Menlo,monospace;color:#bdf3ea;padding:6px 8px;width:168px}
+#fps.min{width:auto;padding:0}#fps.min .full{display:none}#fps:not(.min) .mini{display:none}
+#fps button{min-height:32px;padding:0 8px;font:11px ui-monospace,Menlo,monospace;color:var(--au);border:1px solid #c9a24b66;border-radius:10px;margin:3px 3px 0 0}
+#fps .mini{min-height:32px;padding:0 10px;color:#bdf3ea}
+#fps canvas{display:block;width:100%;height:30px;margin-top:4px}
+.perf *{animation:none!important;transition:none!important;backdrop-filter:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+svg text{font:11px var(--sans);fill:var(--iv)}
+.pin{cursor:pointer}
+.ach{display:flex;gap:12px;align-items:center;opacity:.4}.ach.on{opacity:1}.ach b{font-size:26px}
+.bar{height:6px;background:#ffffff1a;border-radius:3px;margin:8px 0}.bar i{display:block;height:100%;background:var(--tq);border-radius:3px}
+#err{display:none;position:fixed;bottom:calc(var(--sb) + 64px);left:10px;right:10px;background:#6b2330;padding:10px;border-radius:12px;z-index:70;font-size:13px}
+
+:root{--x:max(0px,calc((100vw - 440px)/2))}
+html{background:radial-gradient(circle at 50% 30%,#0b3d36,#020605 70%)}
+body{font-size:calc(16px*var(--fs,1));background:var(--ob);--fs:1}
+#app,#sheet,#viewer,#pres,#splash{left:var(--x);right:var(--x)}
+#app{box-shadow:0 0 0 1px #c9a24b22,0 0 80px #000}
+#lang{right:calc(var(--x) + 10px)}#fps{left:calc(var(--x) + 8px)}#err,#toast{left:calc(var(--x) + 10px);right:calc(var(--x) + 10px)}
+small,.meta{font-size:.82em}
+h2{position:relative;padding-bottom:10px}h2::after{content:"";position:absolute;left:0;bottom:0;width:54px;height:2px;background:linear-gradient(90deg,var(--au),transparent)}
+button{transition:transform .15s,background .25s}button:active{transform:scale(.95)}
+.card{background:linear-gradient(135deg,#0e2a26,#0a1a18);box-shadow:0 8px 24px #0006}
+.hero{padding:0}.hero .hc{position:relative;padding:0 20px 24px;margin-top:auto}
+.hero .hint{text-align:center;color:var(--au);font-size:26px;animation:bounce 1.8s infinite;margin-top:6px}
+.hero{--px:0;--py:0}
+.hero .bg{opacity:.22}
+.hero svg.arch{transform:translate(calc(-50% + var(--px)*18px),calc(var(--py)*12px));transition:transform .25s ease-out;top:calc(var(--st) + var(--fh) + 4px)}
+.star{position:absolute;left:50%;top:34%;width:150vw;max-width:640px;margin:-320px 0 0 -320px;opacity:.14;animation:rot 90s linear infinite;pointer-events:none}
+.pt{position:absolute;bottom:-10px;border-radius:50%;background:#e8c96a;box-shadow:0 0 8px #e8c96a;opacity:0;animation:floatup linear infinite;pointer-events:none}
+.hero h1 span{display:inline-block;animation:letter .8s cubic-bezier(.2,.8,.2,1) both;text-shadow:0 0 24px #c9a24b66}
+.hero h1{margin:4px 0 10px}
+.shim{animation:shimmer 4.5s 3.4s ease-in-out infinite}
+.stats{display:flex;gap:10px;margin:14px 0 10px}.stats div{flex:1;background:#ffffff0d;border:1px solid #c9a24b44;border-radius:14px;padding:8px 6px;text-align:center}
+.stats b{display:block;font:600 26px var(--serif);color:var(--au)}.stats small{display:block;line-height:1.15;color:var(--mut)}
+.pad2{padding:20px 16px calc(var(--sb) + 24px)}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{min-height:64px;border-radius:16px;border:1px solid #c9a24b55;background:linear-gradient(135deg,#0f3a34,#0b1f3f);font:500 18px var(--serif)}
+textarea{width:100%;border-radius:14px;border:1px solid #c9a24b55;background:#0c211e;color:var(--iv);padding:12px;font:16px var(--sans);resize:vertical}
+.dim{opacity:.45}.dots{display:flex;gap:6px;margin-top:14px}.dots i{flex:1;height:4px;border-radius:2px;background:#ffffff22}.dots i.on{background:var(--au)}
+.snt{transition:background .3s}.snt.rd{background:#c9a24b33;box-shadow:0 0 0 3px #c9a24b33;border-radius:4px}
+.eq{display:none;gap:2px;align-items:flex-end;height:16px;margin-right:8px;vertical-align:middle}.eq i{width:3px;background:#1a1405;border-radius:2px;animation:eq .8s ease-in-out infinite}.eq i:nth-child(2){animation-delay:.15s}.eq i:nth-child(3){animation-delay:.3s}.eq i:nth-child(4){animation-delay:.45s}
+.l2{display:none}body.speaking .l1{display:none}body.speaking .l2,body.speaking .eq{display:inline-flex}
+#nav{position:relative}#ind{position:absolute;top:0;left:0;width:20%;height:3px;background:linear-gradient(90deg,transparent,var(--au),transparent);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+#toast{position:fixed;bottom:calc(var(--sb) + 76px);z-index:80;background:#14624f;border:1px solid var(--tq);padding:12px 14px;border-radius:14px;font-size:14px;opacity:0;transform:translateY(12px);pointer-events:none;transition:.3s}#toast.on{opacity:1;transform:none}
+#splash{position:fixed;top:0;bottom:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,#0b3d36,#020605 75%);animation:splashOut .8s 2.4s forwards}
+#splash.hide,.perf #splash{display:none}#splash svg{width:150px;height:150px}
+.dr{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.7s .2s ease forwards}.dr2{animation-delay:.5s}.dr3{animation-delay:.8s}
+#splash .st{font:500 34px var(--serif);margin-top:18px;letter-spacing:.04em;animation:rise 1s 1.2s both}#splash .ss{color:var(--au);margin-top:6px;animation:rise 1s 1.6s both}
+.vt{animation:vt .5s cubic-bezier(.2,.8,.2,1)}
+.pop{animation:pop .5s cubic-bezier(.2,.8,.2,1) both}.heart.hp{animation:heart .55s}
+#sheet.on{animation:up .45s cubic-bezier(.2,.8,.2,1)}#viewer.on,#pres.on{animation:fade .35s}
+.kbw{overflow:hidden}.kbz{animation:kb 16s ease-out both}.fadein{animation:rise .7s both}
+.sll{animation:sll .4s cubic-bezier(.2,.8,.2,1)}.slr{animation:slr .4s cubic-bezier(.2,.8,.2,1)}
+.opt.ok{animation:okp .5s}.opt.bad{animation:shake .4s}.ach.on b{animation:spin .9s cubic-bezier(.2,.8,.2,1)}
+.ring{transform-box:fill-box;transform-origin:center;animation:ringp 2.4s ease-out infinite}.ring.r2{animation-delay:1.2s}
+html.io .rv{opacity:0;transform:translateY(22px);transition:opacity .7s,transform .7s cubic-bezier(.2,.8,.2,1)}html.io .rv.in{opacity:1;transform:none}
+@keyframes draw{to{stroke-dashoffset:0}}@keyframes splashOut{to{opacity:0;visibility:hidden}}
+@keyframes letter{from{opacity:0;transform:translateY(.6em) rotateX(60deg)}}
+@keyframes rot{to{transform:rotate(360deg)}}@keyframes floatup{0%{opacity:0;transform:translateY(0)}15%{opacity:.9}100%{opacity:0;transform:translateY(-90vh)}}
+@keyframes shimmer{0%{transform:translateX(0) skewX(-18deg)}60%,100%{transform:translateX(420px) skewX(-18deg)}}
+@keyframes bounce{50%{transform:translateY(8px)}}@keyframes vt{from{opacity:0;transform:translateY(14px)}}
+@keyframes pop{from{opacity:0;transform:translateY(20px) scale(.96)}}@keyframes heart{30%{transform:scale(1.6)}60%{transform:scale(.9)}}
+@keyframes up{from{opacity:0;transform:translateY(60px)}}@keyframes fade{from{opacity:0}}@keyframes kb{from{transform:scale(1)}to{transform:scale(1.12)}}
+@keyframes sll{from{opacity:0;transform:translateX(80px)}}@keyframes slr{from{opacity:0;transform:translateX(-80px)}}
+@keyframes okp{40%{transform:scale(1.04)}}@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@keyframes spin{from{transform:rotate(-200deg) scale(0)}}@keyframes ringp{from{transform:scale(1);opacity:.9}to{transform:scale(2.6);opacity:0}}
+@keyframes eq{0%,100%{height:4px}50%{height:16px}}
+@media(prefers-reduced-motion:reduce){#splash{display:none}html.io .rv{opacity:1!important;transform:none!important}.star,.pt{display:none}}
+.perf html.io .rv,.perf .rv{opacity:1!important;transform:none!important}.perf .star,.perf .pt{display:none}
+
+body{--fh:112px}body.fmin{--fh:56px}
+#fps{width:150px;font-size:10px;padding:5px 7px}#fps canvas{height:24px}#fps .br{display:flex;gap:4px;margin-top:4px}#fps .br button{margin:0;min-height:30px;padding:0 8px}#fps #fb2{flex:1}
+.art{background:#06100f}.card .art{width:112px;min-height:112px}
+.car{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:0 16px 8px;scrollbar-width:none}.car::-webkit-scrollbar{display:none}
+.cc{flex:none;width:226px;scroll-snap-align:start;text-align:left;padding:0 0 12px;border-radius:18px;background:#0c211e;border:1px solid #c9a24b44;overflow:hidden;box-shadow:0 10px 28px #0007;display:block}
+.cc .art{height:140px;border-radius:0}.cc b{display:block;font:500 19px var(--serif);padding:10px 12px 0}.cc small{padding:0 12px;color:var(--mut)}
+.dash{stroke-dashoffset:0;animation:dashm 2s linear infinite}@keyframes dashm{to{stroke-dashoffset:-18}}
+.perf .dash{animation:none}
+.card{border-radius:18px;border-color:#c9a24b55}
+h2{font-size:clamp(30px,8.4vw,38px);letter-spacing:.01em}
+.cta{box-shadow:0 8px 24px #c9a24b44}
+
+/* PREMIUM 2026 VISUAL LAYER */
+:root{--gold-hi:#f5d98b;--glass:rgba(13,37,33,.78);--line:rgba(225,190,105,.26)}
+html{scroll-behavior:smooth}
+body{background:radial-gradient(ellipse at 50% -10%,#174c43 0%,#06100f 55%)}
+#app{background:linear-gradient(180deg,rgba(7,24,21,.98),rgba(4,13,12,.99))}
+#nav{backdrop-filter:blur(22px);background:rgba(5,20,18,.92);box-shadow:0 -12px 35px #0005}
+#nav button.on{ text-shadow:0 0 18px #e7c56c88 }
+#nav button b{filter:drop-shadow(0 2px 7px #c9a24b44)}
+.hero{isolation:isolate;background:radial-gradient(ellipse at 50% 12%,#267568 0%,#123c36 26%,#0a1d1a 62%,#040b0a 100%)}
+.hero:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(120deg,transparent 15%,#e8ca7430 48%,transparent 62%);transform:translateX(-120%);animation:goldSweep 8s ease-in-out infinite}
+.hero:after{content:"";position:absolute;inset:12% 7% 27%;border:1px solid #d6b96a22;border-radius:48% 48% 12px 12px;transform:perspective(700px) rotateX(8deg);box-shadow:inset 0 0 80px #2bb5a611,0 0 65px #0005;pointer-events:none}
+.hero h1{letter-spacing:.025em;text-wrap:balance;text-shadow:0 8px 34px #0009,0 0 32px #d5b45c44}
+.hero p{line-height:1.7;text-shadow:0 2px 12px #0008}
+.cta{background:linear-gradient(135deg,#f6df9b,#c69b42 72%,#9b702b);border:1px solid #ffe9a6;box-shadow:0 12px 34px #c9a24b35,inset 0 1px #fff8}
+.cta.ghost,.btn{backdrop-filter:blur(12px);background:linear-gradient(145deg,#ffffff12,#ffffff05);border-color:#d9b96388;box-shadow:inset 0 1px #ffffff16,0 7px 22px #0003}
+.btn.on{background:linear-gradient(135deg,#f3d78b,#b98a36);color:#201706}
+.card,.cc,.box{background:linear-gradient(145deg,rgba(19,54,47,.96),rgba(7,23,21,.98));border:1px solid var(--line);box-shadow:0 14px 34px #0006,inset 0 1px #ffffff0c}
+.card{transform:translateZ(0);transition:transform .28s,border-color .28s,box-shadow .28s}
+.card:active{transform:scale(.985)}
+.card .art,.cc .art{isolation:isolate}
+.art svg{filter:drop-shadow(0 12px 16px #0006);transition:transform .55s cubic-bezier(.2,.8,.2,1),filter .55s}
+.card:focus-within .art svg,.card:hover .art svg{transform:scale(1.07) translateY(-3px);filter:drop-shadow(0 18px 20px #0008)}
+.art:after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,#ffffff18,transparent 34%,transparent 68%,#e8c96a18);pointer-events:none;mix-blend-mode:screen}
+.sheetart{height:min(48vh,390px);border-bottom:1px solid #c9a24b55;box-shadow:0 22px 55px #0008}
+.sheetart svg{transform:scale(1.04)}
+.pad2,.pad{background:radial-gradient(ellipse at 90% 0%,#16453c33,transparent 45%)}
+h2{ text-shadow:0 5px 22px #0008 }
+.chip{background:linear-gradient(135deg,#ffffff0b,#ffffff03);backdrop-filter:blur(8px)}
+.chip.on{background:linear-gradient(135deg,#2fc7b4,#147e70);box-shadow:0 6px 18px #2bb5a644;color:#031c18}
+#lang{box-shadow:0 8px 25px #0007;backdrop-filter:blur(16px)}
+#fps{display:none!important}
+.gold3d{color:#f8e3a6!important;border-color:#e5c16b!important;background:linear-gradient(130deg,#b98932aa,#47321566)!important}
+#viewer.diorama{background:radial-gradient(ellipse at 50% 32%,#1b5148,#071512 58%,#020807);overflow:hidden}
+#viewer.diorama .top{position:absolute;top:0;left:0;right:0}
+.d3d-head{text-align:center;padding:70px 20px 0;position:relative;z-index:2}
+.d3d-head .eyebrow{font:11px ui-monospace,monospace;letter-spacing:.24em;color:#e7c878;text-transform:uppercase}
+.d3d-head h2{font-size:clamp(27px,7vw,38px);margin:10px 0;color:#f7efd9}
+.d3d-head p{color:#b9c9bd;font-size:13px}
+.d3d-stage{height:min(56vh,470px);min-height:300px;position:relative;display:grid;place-items:center;perspective:1000px;touch-action:pan-y;overflow:hidden}
+.d3d-halo{position:absolute;width:min(78vw,340px);aspect-ratio:1;border-radius:50%;border:1px solid #d7b86b55;box-shadow:0 0 0 18px #d7b86b0a,0 0 0 45px #d7b86b08,0 0 70px #39c8ad22;animation:haloPulse 4s ease-in-out infinite}
+.d3d-floor{position:absolute;width:min(90vw,390px);height:90px;bottom:13%;border-radius:50%;background:radial-gradient(ellipse,#d6b76a33,transparent 68%);transform:rotateX(68deg);filter:blur(4px)}
+.d3d-object{position:relative;width:260px;height:300px;transform-style:preserve-3d;transform:rotateX(-8deg) rotateY(var(--ry,0deg));transition:transform .12s linear;filter:drop-shadow(0 25px 22px #0009)}
+.d3d-object .layer{position:absolute;left:50%;bottom:24px;transform-style:preserve-3d;transform:translateX(-50%);border:1px solid #e8ca79aa;background:linear-gradient(135deg,#17675d,#0a302b 55%,#112b4b);box-shadow:inset 0 0 24px #e9cb6a20,0 12px 20px #0006}
+.d3d-object .base{width:240px;height:42px;bottom:0;clip-path:polygon(8% 0,92% 0,100% 100%,0 100%);background:linear-gradient(90deg,#8a672f,#e0c071,#755123)}
+.d3d-object .body{padding:0;width:204px;height:150px;bottom:28px;background:repeating-linear-gradient(90deg,#0e3b34 0 23px,#1b5c50 24px 27px);clip-path:polygon(7% 0,93% 0,100% 100%,0 100%)}
+.d3d-object .portal{width:76px;height:126px;bottom:28px;border-radius:48% 48% 0 0;background:linear-gradient(90deg,#06100f,#142c28 55%,#020706);border:2px solid #cba451;box-shadow:0 0 22px #0009,inset 0 0 18px #c9a24b33}
+.d3d-object .dome{width:108px;height:80px;bottom:174px;border-radius:55% 55% 5% 5%;background:radial-gradient(ellipse at 40% 20%,#64d8c7,#16766c 48%,#0c3d39 75%);border:2px solid #e5c16b;transform:translateX(-50%) rotateX(8deg);box-shadow:inset -14px -8px 20px #001b1b88,0 0 24px #2bb5a633}
+.d3d-object .spire{width:22px;height:112px;bottom:184px;background:linear-gradient(90deg,#7e5a29,#d9b65f,#725023);border-radius:50% 50% 0 0;clip-path:polygon(50% 0,100% 25%,83% 100%,17% 100%,0 25%)}
+.d3d-object .ornament{width:156px;height:4px;bottom:143px;background:#e5c16b;box-shadow:0 0 12px #e5c16b}
+.d3d-object .side{position:absolute;top:105px;width:45px;height:145px;background:linear-gradient(90deg,#061a17,#1d6659,#061a17);border:1px solid #c9a24b99;transform-style:preserve-3d}
+.d3d-object .side.left{left:14px;transform:rotateY(-48deg)}.d3d-object .side.right{right:14px;transform:rotateY(48deg)}
+.d3d-caption{position:absolute;bottom:8%;color:#d9c58e;font:11px ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase}
+.d3d-controls{display:flex;justify-content:center;gap:12px;padding:0 18px 24px;position:relative;z-index:3}
+.d3d-controls button{min-width:54px;border:1px solid #d7b86b88;border-radius:16px;background:#ffffff0b;color:#f4e4b4}
+.d3d-note{text-align:center;color:#8fa79c;font-size:11px;padding:0 24px 24px}
+@keyframes goldSweep{45%,100%{transform:translateX(120%)}}
+@keyframes haloPulse{50%{transform:scale(1.08);opacity:.65}}
+@media(hover:hover){.tile:hover,.cc:hover{transform:translateY(-4px);box-shadow:0 20px 40px #0008}}
+@media(prefers-reduced-motion:reduce){.hero:before,.d3d-halo{animation:none!important}.card,.art svg{transition:none!important}}
+
+</style></head>
+<body>
+<div id="app">
+ <div id="view"><!-- visible fallback before JS runs -->
+  <div class="hero"><div class="bg"></div>
+   <h1>Tarixiy Obidalar</h1><p>Digital museum of the monuments of Uzbekistan — Samarkand, Bukhara and Khiva.</p>
+   <p style="color:var(--au)">Loading… <noscript>JavaScript is required for the interactive museum.</noscript></p></div>
+ </div>
+ <nav id="nav"></nav>
+</div>
+<div id="splash"><svg viewBox="0 0 120 120"><g fill="none" stroke="#c9a24b" stroke-width="1.6"><rect class="dr" pathLength="1" x="30" y="30" width="60" height="60"/><rect class="dr dr2" pathLength="1" x="30" y="30" width="60" height="60" transform="rotate(45 60 60)"/><circle class="dr dr3" pathLength="1" cx="60" cy="60" r="24"/></g></svg><div class="st">Tarixiy Obidalar</div><div class="ss" id="ss">Heritage of Uzbekistan</div></div><div id="toast"></div><div id="lang"></div><div id="fps"></div><div id="sheet"></div><div id="viewer"></div><div id="pres"></div><div id="err"></div>
+<script>
+(function(){
+"use strict";
+var errs=0;var PHOTOS=false; /* set true after adding licensed JPGs to assets/ (see README) */
+function showErr(m){errs++;var e=document.getElementById('err');if(e){e.style.display='block';e.textContent='Notice: an optional feature failed ('+String(m).slice(0,80)+'). The museum remains usable.';}}
+window.addEventListener('error',function(e){showErr(e.message)});
+window.addEventListener('unhandledrejection',function(e){showErr(e.reason)});
+var $=function(s){return document.querySelector(s)};
+var LS={g:function(k,d){try{var v=localStorage.getItem('to_'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},s:function(k,v){try{localStorage.setItem('to_'+k,JSON.stringify(v))}catch(e){}}};
+var LANGS=['en','uz','ru'],L=LS.g('lang','uz');if(LANGS.indexOf(L)<0)L='en';
+var T={
+ title:['Tarixiy Obidalar','Tarixiy Obidalar','Tarixiy Obidalar'],
+ intro:['A digital museum of the monuments of Uzbekistan: eight sites in Samarkand, Bukhara and Khiva.','Oʻzbekiston obidalari raqamli muzeyi: Samarqand, Buxoro va Xivadagi sakkiz yodgorlik.','Цифровой музей памятников Узбекистана: восемь объектов Самарканда, Бухары и Хивы.'],
+ go:['Explore the Heritage','Merosni kashf eting','Исследовать наследие'],
+ pres:['Presentation mode','Taqdimot rejimi','Режим презентации'],
+ home:['Home','Bosh','Главная'],cat:['Sites','Obidalar','Объекты'],map:['Map','Xarita','Карта'],learn:['Learn','Oʻrganish','Узнать'],me:['Mine','Mening','Моё'],
+ search:['Search monuments…','Obidani qidirish…','Поиск памятников…'],all:['All','Hammasi','Все'],saved:['Saved','Saqlangan','Избранное'],
+ SAM:['Samarkand','Samarqand','Самарканд'],BUK:['Bukhara','Buxoro','Бухара'],KHI:['Khiva','Xiva','Хива'],
+ unesco:['UNESCO World Heritage area','YuNESKO Butunjahon merosi hududi','Зона наследия ЮНЕСКО'],
+ back:['‹ Back','‹ Orqaga','‹ Назад'],save:['♡ Save','♡ Saqlash','♡ Сохранить'],unsave:['♥ Saved','♥ Saqlandi','♥ В избранном'],
+ addj:['+ Add to journey','+ Sayohatga qoʻshish','+ В маршрут'],inj:['✓ In journey','✓ Sayohatda','✓ В маршруте'],
+ illus:['Illustration — not a photograph','Illyustratsiya — fotosurat emas','Иллюстрация — не фотография'],
+ arch:['Architectural vocabulary','Me’moriy atamalar','Архитектурный словарь'],
+ tl:['Timeline','Xronologiya','Хронология'],quiz:['Quiz','Viktorina','Викторина'],facts:['Facts','Faktlar','Факты'],
+ next:['Next','Keyingisi','Далее'],again:['Play again','Qayta oʻynash','Ещё раз'],score:['Your score','Natijangiz','Ваш результат'],of:['of','dan','из'],
+ q:['Question','Savol','Вопрос'],fact:['Next fact','Keyingi fakt','Следующий факт'],
+ fav:['Saved','Saqlangan','Избранное'],jr:['Journey','Sayohat','Маршрут'],cmp:['Compare','Solishtirish','Сравнить'],prog:['Progress','Yutuqlar','Прогресс'],about:['About','Haqida','О проекте'],
+ empty:['Nothing saved yet. Tap ♡ on any site.','Hali hech narsa saqlanmagan. Obidada ♡ ni bosing.','Пока пусто. Нажмите ♡ у любого объекта.'],
+ jempty:['Add sites to plan a route.','Marshrut uchun obidalar qoʻshing.','Добавьте объекты для маршрута.'],
+ route:['Suggested order (nearest next, straight-line distance)','Tavsiya etilgan tartib (eng yaqini, toʻgʻri chiziq)','Порядок (ближайший следующий, по прямой)'],
+ total:['Total','Jami','Всего'],km:['km','km','км'],
+ yr:['Period','Davr','Период'],ct:['City','Shahar','Город'],dist:['Distance apart','Oraliq masofa','Расстояние'],
+ map_note:['Positions use real coordinates on a schematic map (no borders or tiles, so it works offline). Tap a city.','Joylar haqiqiy koordinatalarda sxematik xaritada (chegara va plitkalarsiz, oflayn ishlaydi). Shaharni bosing.','Точки по реальным координатам на схеме (без границ и тайлов, работает офлайн). Нажмите на город.'],
+ pm:['Performance mode','Tezlik rejimi','Режим скорости'],
+ close:['Close','Yopish','Закрыть'],pause:['Pause','Pauza','Пауза'],
+ a1:['Explorer — view 3 sites','Tadqiqotchi — 3 obida','Исследователь — 3 объекта'],a2:['Curator — save 3 sites','Kurator — 3 ta saqlang','Куратор — сохраните 3'],
+ a3:['Scholar — score 3+ in the quiz','Olim — viktorinada 3+','Знаток — 3+ в викторине'],a4:['Traveler — view all 8 sites','Sayyoh — barcha 8 obida','Путешественник — все 8'],
+ viewed:['Sites viewed','Koʻrilgan obidalar','Просмотрено'],best:['Best quiz score','Eng yaxshi natija','Лучший результат'],
+ abt:['Honest status: descriptions are short summaries based on the earlier app version and need editorial verification. Not included: real photographs (add your own licensed files to the assets folder, see README), 3D models, 360° tours, restoration history. Heritage status follows UNESCO.','Holat: tavsiflar avvalgi ilovadan olingan qisqa xulosalar, tahririy tekshiruv kerak. Mavjud emas: haqiqiy fotosuratlar (assets papkasiga oʻz litsenziyali fayllaringizni qoʻying, README), 3D modellar, 360° turlar, restavratsiya tarixi. Meros maqomi YuNESKO boʻyicha.','Статус: описания — краткие сводки из прежней версии, требуют редакторской проверки. Нет: настоящих фотографий (добавьте свои лицензированные файлы в assets, см. README), 3D-моделей, туров 360°, истории реставраций. Статус наследия — по ЮНЕСКО.']
+};
+var t=function(k){return T[k][LANGS.indexOf(L)]};
+var M=[
+{id:'registan',c:'SAM',n:['Registan Square','Registon maydoni','Площадь Регистан'],y:1417,p:'1417–1660',la:39.6547,lo:66.9758,u:1,h:170,d:['Three great madrasas — Ulugh Beg (1417–1420), Sher-Dor (1619–1636) and Tilya-Kori (1646–1660) — face a former marketplace and form one of Central Asia’s best-known ensembles.','Ulugʻbek (1417–1420), Sherdor (1619–1636) va Tillakori (1646–1660) madrasalari sobiq bozor maydoniga qaragan, Markaziy Osiyoning mashhur majmuasini hosil qiladi.','Медресе Улугбека (1417–1420), Шердор (1619–1636) и Тилля-Кари (1646–1660) обрамляют бывшую торговую площадь — один из известнейших ансамблей Средней Азии.']},
+{id:'shahizinda',c:'SAM',n:['Shah-i-Zinda','Shohizinda','Шахи-Зинда'],y:1370,p:'11th–19th c.',la:39.6633,lo:66.9900,u:1,h:195,d:['A street of mausoleums with tile-covered portals, built up over many centuries around a revered burial place. The name means “the living king”.','Koʻp asrlar davomida shakllangan, koshin bilan qoplangan peshtoqli maqbaralar koʻchasi. Nomi “tirik shoh” degani.','Улица мавзолеев с облицованными изразцами порталами, складывавшаяся веками. Название означает «живой царь».']},
+{id:'guremir',c:'SAM',n:['Gur-e-Amir','Gʻuri Amir','Гур-Эмир'],y:1403,p:'from 1403',la:39.6483,lo:66.9689,u:1,h:215,d:['The mausoleum of Amir Timur, crowned by a ribbed turquoise dome and richly decorated inside.','Amir Temur maqbarasi: qovurgʻali firuza gumbaz bilan toj kiygan, ichki bezaklari boy.','Мавзолей Амира Темура с ребристым бирюзовым куполом и богатой внутренней отделкой.']},
+{id:'bibikhanym',c:'SAM',n:['Bibi-Khanym Mosque','Bibixonim masjidi','Мечеть Биби-Ханым'],y:1399,p:'1399–1404',la:39.6597,lo:66.9856,u:1,h:150,d:['A grand congregational mosque ordered by Amir Timur in Samarkand, among the largest of its age.','Amir Temur buyrugʻi bilan Samarqandda qurilgan ulkan jome masjidi, oʻz davrining eng kattalaridan.','Грандиозная соборная мечеть, возведённая по приказу Амира Темура в Самарканде, одна из крупнейших своего времени.']},
+{id:'ark',c:'BUK',n:['Ark of Bukhara','Buxoro Arki','Арк Бухары'],y:500,p:'rulers’ citadel',la:39.7747,lo:64.4128,u:1,h:30,d:['A fortified citadel that served for centuries as the residence of Bukhara’s rulers.','Asrlar davomida Buxoro hukmdorlari qarorgohi boʻlgan mustahkam qalʼa.','Укреплённая цитадель, веками служившая резиденцией правителей Бухары.']},
+{id:'kalyan',c:'BUK',n:['Poi-Kalyan Ensemble','Poi Kalon majmuasi','Ансамбль Пои-Калян'],y:1127,p:'1127 (minaret)',la:39.7756,lo:64.4161,u:1,h:185,d:['The Kalyan Minaret, about 46 m tall and built in 1127 under Arslan Khan, anchors a square with a mosque and madrasa.','Taxminan 46 m balandlikdagi Kalon minorasi 1127-yilda Arslonxon davrida qurilgan; masjid va madrasa bilan maydonni tashkil etadi.','Минарет Калян высотой около 46 м, построенный в 1127 году при Арслан-хане, формирует площадь с мечетью и медресе.']},
+{id:'itchankala',c:'KHI',n:['Itchan Kala','Ichan Qalʼa','Ичан-Кала'],y:1600,p:'walled old city',la:41.3783,lo:60.3597,u:1,h:45,d:['Khiva’s walled inner city, the first Uzbek site inscribed on the UNESCO World Heritage List (1990).','Xivaning devor bilan oʻralgan ichki shahri; 1990-yilda YuNESKO roʻyxatiga kiritilgan Oʻzbekistonning birinchi obyekti.','Обнесённый стеной внутренний город Хивы — первый объект Узбекистана в списке ЮНЕСКО (1990).']},
+{id:'kalta',c:'KHI',n:['Kalta Minor','Kalta Minor','Калта-Минор'],y:1851,p:'begun 1851',la:41.3786,lo:60.3578,u:1,h:190,d:['A short, wide minaret covered in turquoise tile, begun in Khiva and left unfinished.','Firuza koshin bilan qoplangan kalta va keng minora; Xivada boshlangan, tugallanmay qolgan.','Короткий широкий минарет в бирюзовой плитке, начатый в Хиве и оставшийся незавершённым.']}
+];
+var ARCH=[
+[['Iwan','Ayvon','Айван'],['A vaulted hall open on one side, framed by a tall pointed arch.','Bir tomoni ochiq, baland uchli peshtoq bilan oʻralgan gumbazli zal.','Сводчатый зал, открытый с одной стороны и обрамлённый высокой стрельчатой аркой.']],
+[['Muqarnas','Muqarnas','Мукарнас'],['Honeycomb-like corbelled vaulting that eases the shift from wall to dome.','Devordan gumbazga oʻtishni yumshatuvchi asalari uyasiga oʻxshash tokchali shiftlar.','Сотовидные ступенчатые своды, смягчающие переход от стены к куполу.']],
+[['Glazed tile','Koshin','Глазурованная плитка'],['Mosaic and glazed tilework in turquoise, cobalt and white covers many facades.','Firuza, koʻk va oq koshin va mozaika koʻplab peshtoqlarni qoplaydi.','Мозаика и глазурованная плитка бирюзового, синего и белого цветов покрывает многие фасады.']],
+[['Minaret','Minora','Минарет'],['A tower for the call to prayer; in Bukhara and Khiva also a city landmark.','Azon uchun minora; Buxoro va Xivada shahar belgisi ham.','Башня для призыва к молитве; в Бухаре и Хиве ещё и городской ориентир.']]
+];
+var QZ=[
+{q:['In which city is Registan Square?','Registon maydoni qaysi shaharda?','В каком городе площадь Регистан?'],o:[['Samarkand','Bukhara','Khiva','Termez'],['Samarqand','Buxoro','Xiva','Termiz'],['Самарканд','Бухара','Хива','Термез']],a:0},
+{q:['When was the Ulugh Beg Madrasa built?','Ulugʻbek madrasasi qachon qurilgan?','Когда построено медресе Улугбека?'],o:[['1399–1404','1417–1420','1619–1636','1851'],['1399–1404','1417–1420','1619–1636','1851'],['1399–1404','1417–1420','1619–1636','1851']],a:1},
+{q:['About how tall is the Kalyan Minaret?','Kalon minorasi taxminan qancha balandlikda?','Какова высота минарета Калян?'],o:[['16 m','26 m','46 m','86 m'],['16 m','26 m','46 m','86 m'],['16 м','26 м','46 м','86 м']],a:2},
+{q:['Who ordered Gur-e-Amir’s tomb complex to hold his remains?','Gʻuri Amir maqbarasida kim dafn etilgan?','Кто погребён в Гур-Эмире?','' ],o:[['Amir Timur','Arslan Khan','Alim Khan','Sher-Dor'],['Amir Temur','Arslonxon','Olimxon','Sherdor'],['Амир Темур','Арслан-хан','Алим-хан','Шердор']],a:0},
+{q:['Which was the first Uzbek site on the UNESCO list (1990)?','1990-yilda YuNESKOga kiritilgan birinchi obyekt?','Какой объект первым попал в список ЮНЕСКО (1990)?'],o:[['Registan','Ark of Bukhara','Itchan Kala','Shah-i-Zinda'],['Registon','Buxoro Arki','Ichan Qalʼa','Shohizinda'],['Регистан','Арк Бухары','Ичан-Кала','Шахи-Зинда']],a:2}
+];
+QZ[3].q[0]='Whose mausoleum is Gur-e-Amir?';QZ[3].q[1]='Gʻuri Amir kimning maqbarasi?';QZ[3].q[2]='Чей мавзолей Гур-Эмир?';
+Object.assign(T,{
+listen:['Listen','Tinglash','Слушать'],stop:['Stop','Toʻxtatish','Стоп'],
+daily:['Heritage fact of the day','Kun fakti','Факт дня'],surprise:['Surprise me','Meni hayratlantir','Удиви меня'],
+share:['Share','Ulashish','Поделиться'],maps:['Open in Maps','Xaritada ochish','Открыть в Картах'],copied:['Link copied','Havola nusxalandi','Ссылка скопирована'],
+notes:['My notes','Qaydlarim','Мои заметки'],notesph:['Write your thoughts…','Fikrlaringizni yozing…','Напишите заметку…'],
+s_az:['A–Z','A–Z','А–Я'],s_old:['Oldest first','Eng qadimgi','Сначала старые'],s_new:['Newest first','Eng yangi','Сначала новые'],s_near:['Near me','Menga yaqin','Рядом со мной'],
+geoerr:['Location unavailable. Allow location access in Safari settings.','Joylashuv mavjud emas. Safari sozlamalarida ruxsat bering.','Геолокация недоступна. Разрешите доступ в настройках Safari.'],
+game:['Older?','Qaysi eski?','Что старше?'],older:['Which is older?','Qaysi biri qadimiyroq?','Что древнее?'],okk:['Correct!','Toʻgʻri!','Верно!'],nok:['Not quite.','Unday emas.','Не совсем.'],
+set:['Settings','Sozlamalar','Настройки'],tsize:['Text size','Matn oʻlchami','Размер текста'],rate:['Voice speed','Ovoz tezligi','Скорость голоса'],
+recent:['Recently viewed','Yaqinda koʻrilgan','Недавно просмотренные'],
+nospeech:['Speech is not available in this browser.','Bu brauzerda ovoz mavjud emas.','Озвучивание недоступно в этом браузере.'],
+fbk:['No Uzbek voice on this device — using the closest Turkish voice.','Qurilmada oʻzbek ovozi yoʻq — eng yaqin turk ovozi ishlatilmoqda.','Нет узбекского голоса — используется ближайший турецкий.'],
+novoice:['No voice for this language is installed. Add one: iPhone Settings › Accessibility › Spoken Content › Voices.','Bu til uchun ovoz yoʻq. iPhone: Sozlamalar › Maxsus imkoniyatlar › Ovozli kontent › Ovozlar.','Нет голоса для этого языка. Настройки iPhone › Универсальный доступ › Устный контент › Голоса.'],
+narr:['Narrate','Ovozli rivoyat','Озвучить'],sites:['sites','obida','объектов'],cities:['cities','shahar','города'],yrs:['years since the oldest dated site','yil — eng qadimgi sanalangan obidadan','лет с древнейшего датированного объекта'],
+sub:['Heritage of Uzbekistan','Oʻzbekiston merosi','Наследие Узбекистана'],
+a3:['Scholar — score 6+ in the quiz','Olim — viktorinada 6+','Знаток — 6+ в викторине'],hear:['Listen to the question','Savolni tinglash','Послушать вопрос']});
+var STORY={
+registan:['Registan means “sandy place”. Its Sher-Dor portal shows lions chasing deer beneath rising suns, and the Tilya-Kori mosque is lined with gold. Samarkand was inscribed on the UNESCO World Heritage List in 2001 as “Crossroad of Cultures”.','Registon “qumloq joy” degani. Sherdor peshtoqida chiqayotgan quyosh ostida kiyiklarni quvayotgan sherlar tasvirlangan, Tillakori masjidi ichki qismi oltin bilan bezatilgan. Samarqand 2001-yilda “Madaniyatlar chorrahasi” nomi bilan YuNESKO roʻyxatiga kiritilgan.','Регистан означает «песчаное место». На портале Шердор изображены львы, преследующие оленей под восходящими солнцами, а мечеть Тилля-Кари украшена золотом. Самарканд внесён в список ЮНЕСКО в 2001 году как «Перекрёсток культур».'],
+shahizinda:['Tradition links the site to Qusam ibn Abbas, a cousin of the Prophet Muhammad, which is why pilgrims have visited for centuries. Most of the tiled mausoleums along the stairway date from the 14th and 15th centuries.','Rivoyatga koʻra, bu joy Paygʻambarning amakivachchasi Qusam ibn Abbos bilan bogʻliq, shu sabab asrlar davomida ziyoratchilar keladi. Zinapoya boʻyidagi koshinli maqbaralarning aksariyati XIV–XV asrlarga oid.','Предание связывает это место с Кусамом ибн Аббасом, двоюродным братом пророка Мухаммеда, поэтому паломники приходят сюда веками. Большинство облицованных мавзолеев вдоль лестницы относится к XIV–XV векам.'],
+guremir:['Construction began in 1403 for Timur’s grandson Muhammad Sultan. Timur, who died in 1405, was buried here, and Ulugh Beg also lies in the crypt.','Qurilish 1403-yilda Temurning nabirasi Muhammad Sulton uchun boshlangan. 1405-yilda vafot etgan Temur shu yerda dafn etilgan, Ulugʻbek ham shu maqbarada yotadi.','Строительство началось в 1403 году для внука Темура Мухаммад-Султана. Здесь похоронен Темур, умерший в 1405 году, а также Улугбек.'],
+bibikhanym:['It was begun after Timur’s campaign in India and aimed to surpass every mosque of its time. Earthquakes later damaged it badly, and restoration work continued through the 20th century.','U Temurning Hindiston yurishidan keyin boshlangan va davrining barcha masjidlaridan oshib tushishi koʻzda tutilgan. Keyinchalik zilzilalar jiddiy zarar yetkazgan, tiklash ishlari XX asr davomida davom etgan.','Её начали после похода Темура в Индию, стремясь превзойти все мечети эпохи. Позже землетрясения сильно повредили здание, а реставрация шла весь XX век.'],
+ark:['The Ark served as the ruler’s residence until 1920, when it was bombarded during the fall of the Emirate of Bukhara. Bukhara’s historic centre joined the UNESCO list in 1993.','Ark 1920-yilda Buxoro amirligi qulaganda bombardimon qilinguncha hukmdor qarorgohi boʻlib xizmat qilgan. Buxoroning tarixiy markazi 1993-yilda YuNESKO roʻyxatiga kiritilgan.','Арк служил резиденцией правителя до 1920 года, когда был обстрелян при падении Бухарского эмирата. Исторический центр Бухары внесён в список ЮНЕСКО в 1993 году.'],
+kalyan:['Kalyan means “great”. A well-known legend says Genghis Khan was so struck by the minaret in 1220 that he spared it while the city burned. The mosque and the Mir-i-Arab Madrasa share the same square.','Kalon “buyuk” degani. Mashhur rivoyatga koʻra, Chingizxon 1220-yilda shahar yonayotganda minoradan hayratlanib uni saqlab qolgan. Xuddi shu maydonda masjid va Miri Arab madrasasi bor.','Калян означает «великий». По известной легенде, Чингисхан в 1220 году был так поражён минаретом, что пощадил его, пока город горел. На той же площади стоят мечеть и медресе Мири-Араб.'],
+itchankala:['Inside its walls stand the Juma Mosque, famed for its forest of carved wooden columns, along with palaces, madrasas and minarets. The old city is small enough to walk across.','Devorlar ichida oʻymakor yogʻoch ustunlar “oʻrmoni” bilan mashhur Juma masjidi, saroylar, madrasalar va minoralar joylashgan. Eski shaharni piyoda kesib oʻtish mumkin.','Внутри стен стоит мечеть Джума с лесом резных деревянных колонн, а также дворцы, медресе и минареты. Старый город достаточно мал, чтобы пройти его пешком.'],
+kalta:['Begun in 1851, it was meant to be one of the tallest minarets in the Islamic world, but work stopped after the khan’s death. The unfinished stump, about 29 m high, is covered in turquoise and blue tile.','1851-yilda boshlangan; Islom olamining eng baland minoralaridan biri boʻlishi rejalashtirilgan, ammo xon vafotidan keyin qurilish toʻxtagan. Taxminan 29 m balandlikdagi tugallanmagan minora firuza va moviy koshin bilan qoplangan.','Начатый в 1851 году, он задумывался как один из самых высоких минаретов исламского мира, но работы прекратились после смерти хана. Недостроенный ствол высотой около 29 м покрыт бирюзовой и синей плиткой.']};
+QZ.push({q:['In which city is Kalta Minor?','Kalta Minor qaysi shaharda?','В каком городе Калта-Минор?'],o:[['Khiva','Samarkand','Bukhara','Termez'],['Xiva','Samarqand','Buxoro','Termiz'],['Хива','Самарканд','Бухара','Термез']],a:0},
+{q:['What does “Shah-i-Zinda” mean?','“Shohizinda” nima degani?','Что означает «Шахи-Зинда»?'],o:[['The living king','Golden king','King’s garden','Mighty king'],['Tirik shoh','Oltin shoh','Shoh bogʻi','Qudratli shoh'],['Живой царь','Золотой царь','Сад царя','Могучий царь']],a:0},
+{q:['What decorates the portal of the Sher-Dor Madrasa?','Sherdor madrasasi peshtoqida nima tasvirlangan?','Что изображено на портале медресе Шердор?'],o:[['Lions and suns','Peacocks','Dragons','Camels'],['Sher va quyosh','Tovuslar','Ajdarlar','Tuyalar'],['Львы и солнца','Павлины','Драконы','Верблюды']],a:0});
+var S={tab:'home',sub:{learn:'tl',me:'fav'},flt:'all',qs:'',sort:'az',qi:0,sc:0,pick:-1,qdone:false,qo:[],pm:[0,1,2,3],fi:0,fk:0,city:'SAM',cmpA:'registan',cmpB:'itchankala',archI:0,vi:0,pi:0,pt:0,g:null,lastFav:null,narr:true};
+var fav=LS.g('fav',[]),seen=LS.g('seen',[]),jr=LS.g('jr',[]),best=LS.g('best',0),notes=LS.g('notes',{}),recent=LS.g('recent',[]),fs=LS.g('fs',1),rate=LS.g('rate',1),pos=null;
+var RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function li(){return LANGS.indexOf(L)}
+function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),x=a[i];a[i]=a[j];a[j]=x}return a}
+function byId(id){for(var i=0;i<M.length;i++)if(M[i].id===id)return M[i]}
+function pat(h){var s='<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60"><rect width="60" height="60" fill="hsl('+h+',55%,16%)"/><g fill="none" stroke="#c9a24b" stroke-width="1" opacity=".7"><rect x="16" y="16" width="28" height="28"/><rect x="16" y="16" width="28" height="28" transform="rotate(45 30 30)"/><circle cx="30" cy="30" r="6"/></g></svg>';return 'url("data:image/svg+xml,'+encodeURIComponent(s)+'")'}
+var KIND={registan:'portal',shahizinda:'portal',guremir:'dome',bibikhanym:'dome',ark:'fort',kalyan:'minaret',itchankala:'walls',kalta:'minaret'};
+function scene(m){var k=KIND[m.id],o='#0a1614',g='#c9a24b',q='#2bb5a6',bl='#1f3f8f',st='',i,x='';
+ for(i=0;i<22;i++)st+='<circle cx="'+((i*53+m.h*3)%300)+'" cy="'+((i*29)%95+6)+'" r="'+(i%4?.6:1.1)+'" fill="#f4ecd8" opacity=".75"/>';
+ function dome(cx,y,w,h,c){return '<path d="M'+(cx-w)+' '+y+'Q'+(cx-w)+' '+(y-h*.9)+' '+cx+' '+(y-h)+'Q'+(cx+w)+' '+(y-h*.9)+' '+(cx+w)+' '+y+'Z" fill="'+c+'" stroke="'+g+'" stroke-width=".8"/><path d="M'+cx+' '+(y-h)+'V'+y+'M'+(cx-w*.5)+' '+y+'Q'+(cx-w*.5)+' '+(y-h*.7)+' '+cx+' '+(y-h)+'M'+(cx+w*.5)+' '+y+'Q'+(cx+w*.5)+' '+(y-h*.7)+' '+cx+' '+(y-h)+'" stroke="#0007" fill="none"/>'}
+ function mn(cx,t,w){return '<rect x="'+(cx-w)+'" y="'+t+'" width="'+2*w+'" height="'+(172-t)+'" fill="'+o+'" stroke="'+g+'" stroke-width=".8"/><rect x="'+(cx-w)+'" y="'+(t+12)+'" width="'+2*w+'" height="4" fill="'+q+'"/><rect x="'+(cx-w)+'" y="'+(t+30)+'" width="'+2*w+'" height="4" fill="'+bl+'"/><rect x="'+(cx-w-2)+'" y="'+(t-3)+'" width="'+(2*w+4)+'" height="5" fill="'+o+'" stroke="'+g+'" stroke-width=".8"/>'+dome(cx,t-3,w+1,w*2.4,q)}
+ function cren(x0,x1,y){var r='';for(var c=x0;c<x1;c+=12)r+='<rect x="'+c+'" y="'+(y-7)+'" width="7" height="8" fill="'+o+'" stroke="'+g+'" stroke-width=".6"/>';return r}
+ function arch(cx,y,w,h,c){return '<path d="M'+(cx-w)+' '+y+'V'+(y-h*.6)+'Q'+(cx-w)+' '+(y-h*.85)+' '+cx+' '+(y-h)+'Q'+(cx+w)+' '+(y-h*.85)+' '+(cx+w)+' '+(y-h*.6)+'V'+y+'Z" fill="'+c+'" stroke="'+g+'" stroke-width=".8"/>'}
+ if(k==='portal')x=mn(62,62,9)+mn(238,62,9)+'<rect x="88" y="72" width="124" height="100" fill="'+o+'" stroke="'+g+'" stroke-width=".8"/>'+arch(150,172,32,98,bl)+arch(150,172,22,78,'#06100f')+'<path d="M96 84h108M96 92h108" stroke="'+q+'" stroke-width="2"/>'+dome(112,72,14,12,q)+dome(188,72,14,12,q);
+ else if(k==='dome')x=mn(52,90,7)+mn(248,90,7)+'<rect x="96" y="112" width="108" height="60" fill="'+o+'" stroke="'+g+'" stroke-width=".8"/><rect x="114" y="92" width="72" height="22" fill="'+o+'" stroke="'+g+'" stroke-width=".8"/>'+dome(150,92,38,52,q)+arch(150,172,16,40,bl);
+ else if(k==='fort')x='<path d="M30 172L50 92H250L270 172Z" fill="'+o+'" stroke="'+g+'" stroke-width=".8"/>'+cren(52,248,92)+arch(150,172,18,46,bl)+'<path d="M60 120h180M72 146h156" stroke="'+g+'" opacity=".3"/>';
+ else if(k==='minaret')x='<rect x="36" y="124" width="76" height="48" fill="'+o+'" stroke="'+g+'" stroke-width=".8"/>'+dome(74,124,22,26,q)+'<rect x="196" y="130" width="70" height="42" fill="'+o+'" stroke="'+g+'" stroke-width=".8"/>'+dome(231,130,20,22,bl)+mn(150,34,15);
+ else x='<rect x="14" y="124" width="272" height="48" fill="'+o+'" stroke="'+g+'" stroke-width=".8"/>'+cren(16,284,124)+dome(66,124,24,30,q)+dome(150,124,30,42,bl)+dome(236,124,22,28,q)+mn(196,78,6)+arch(100,172,12,30,'#06100f')+arch(200,172,12,30,'#06100f');
+ return '<svg viewBox="0 0 300 200" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%"><defs><linearGradient id="sk'+m.id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="hsl('+m.h+',60%,9%)"/><stop offset=".7" stop-color="hsl('+m.h+',55%,26%)"/><stop offset="1" stop-color="#c9a24b" stop-opacity=".7"/></linearGradient></defs><rect width="300" height="200" fill="url(#sk'+m.id+')"/>'+st+'<circle cx="250" cy="34" r="11" fill="#f4ecd8" opacity=".9"/><circle cx="254" cy="31" r="10" fill="hsl('+m.h+',60%,12%)"/>'+x+'<rect y="172" width="300" height="28" fill="#06100f"/><path d="M0 178H300M0 186H300" stroke="'+g+'" stroke-width=".6" opacity=".5"/></svg>'}
+function art(m,cls){return '<div class="art '+(cls||'')+'">'+scene(m)+(PHOTOS?'<img alt="'+m.n[li()]+'" loading="lazy" src="assets/'+m.id+'.jpg" onerror="this.remove()">':'')+'<i>'+t('illus')+'</i></div>'}
+function hav(a,b){var R=6371,r=Math.PI/180,dl=(b.la-a.la)*r,dn=(b.lo-a.lo)*r,x=Math.sin(dl/2)*Math.sin(dl/2)+Math.cos(a.la*r)*Math.cos(b.la*r)*Math.sin(dn/2)*Math.sin(dn/2);return 2*R*Math.asin(Math.sqrt(x))}
+function mark(id){if(seen.indexOf(id)<0){seen.push(id);LS.s('seen',seen)}recent=[id].concat(recent.filter(function(x){return x!==id})).slice(0,5);LS.s('recent',recent)}
+function toggle(arr,id,key){var i=arr.indexOf(id);if(i<0)arr.push(id);else arr.splice(i,1);LS.s(key,arr)}
+var tt=0;function toast(m){var e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){e.classList.remove('on')},4200)}
+/* ---------- Text-to-speech audio guide ---------- */
+var SP={run:0};
+function speechOK(){return 'speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined'}
+function sentences(x){return (x.match(/[^.!?]+[.!?]+[”’"]?|[^.!?]+$/g)||[x]).map(function(s){return s.trim()}).filter(Boolean)}
+function norm(s){return s.replace(/[ʻʼ’‘]/g,"'")}
+function clearHL(){[].forEach.call(document.querySelectorAll('.snt.rd'),function(e){e.classList.remove('rd')})}
+function hlSet(i){clearHL();var e=document.querySelector('[data-s="'+i+'"]');if(e){e.classList.add('rd');try{e.scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'})}catch(x){}}}
+function stopSpeech(){SP.run++;if(speechOK())try{speechSynthesis.cancel()}catch(e){}document.body.classList.remove('speaking');clearHL()}
+function pickVoice(){var vs=speechOK()?speechSynthesis.getVoices():[];function f(p){return vs.filter(function(x){return x.lang.toLowerCase().replace('_','-').indexOf(p)===0})[0]}
+ var v=f(L);if(!v&&L==='uz'){v=f('tr');if(v)toast(t('fbk'))}if(!v&&vs.length)toast(t('novoice'));return{v:v,none:!v&&vs.length>0&&L==='uz'}}
+function speak(sents,hl,done){if(!speechOK()){toast(t('nospeech'));done&&done(false);return}
+ stopSpeech();var run=SP.run,pv=pickVoice();if(pv.none){done&&done(false);return}
+ document.body.classList.add('speaking');var i=0;
+ function next(){if(run!==SP.run)return;if(i>=sents.length){document.body.classList.remove('speaking');clearHL();done&&done(true);return}
+  var u=new SpeechSynthesisUtterance(norm(sents[i]));u.lang={en:'en-US',uz:'uz-UZ',ru:'ru-RU'}[L];if(pv.v){u.voice=pv.v;u.lang=pv.v.lang}u.rate=rate;
+  hl&&hl(i);u.onend=function(){if(run!==SP.run)return;i++;next()};
+  u.onerror=function(e){if(run!==SP.run)return;if(e&&(e.error==='canceled'||e.error==='interrupted'))return;document.body.classList.remove('speaking');clearHL();done&&done(false)};
+  try{speechSynthesis.speak(u)}catch(x){done&&done(false)}}
+ setTimeout(next,90)}
+var V={};
+function sortedList(){var q=S.qs.trim().toLowerCase(),r=M.filter(function(m){
+ if(S.flt==='fav'&&fav.indexOf(m.id)<0)return false;if(S.flt!=='all'&&S.flt!=='fav'&&m.c!==S.flt)return false;
+ return !q||(m.n.join(' ')+' '+m.d.join(' ')+' '+m.p).toLowerCase().indexOf(q)>=0});
+ if(S.sort==='az')r.sort(function(a,b){return a.n[li()].localeCompare(b.n[li()])});
+ if(S.sort==='old')r.sort(function(a,b){return a.y-b.y});if(S.sort==='new')r.sort(function(a,b){return b.y-a.y});
+ if(S.sort==='near'&&pos)r.sort(function(a,b){return hav(pos,a)-hav(pos,b)});return r}
+function card(m,i){return '<div class="card pop" style="animation-delay:'+Math.min(i||0,8)*55+'ms"><button class="card" style="margin:0;border:0;flex:1" data-a="open:'+m.id+'">'+art(m)+'<div class="tx"><h3>'+m.n[li()]+'</h3><small>'+t(m.c)+' · '+m.p+(pos?' · '+Math.round(hav(pos,m))+' '+t('km'):'')+'</small><div class="meta" style="margin-top:4px;padding-right:6px">'+m.d[li()].slice(0,70)+'…</div></div></button><button class="heart'+(S.lastFav===m.id?' hp':'')+'" data-a="fav:'+m.id+'" aria-label="favorite">'+(fav.indexOf(m.id)>=0?'♥':'♡')+'</button></div>'}
+function listHTML(){var r=sortedList();return r.length?r.map(card).join(''):'<p class="sub">—</p>'}
+var STAR='<svg class="star" viewBox="0 0 120 120"><g fill="none" stroke="#c9a24b" stroke-width=".8"><rect x="22" y="22" width="76" height="76"/><rect x="22" y="22" width="76" height="76" transform="rotate(45 60 60)"/><circle cx="60" cy="60" r="30"/><circle cx="60" cy="60" r="14"/></g></svg>';
+V.home=function(){var d=M[Math.floor(Date.now()/864e5)%M.length],ps='';for(var k=0;k<14;k++)ps+='<span class="pt" style="left:'+(k*7.3+3)%100+'%;animation-duration:'+(7+k%5*2)+'s;animation-delay:-'+(k*1.3)+'s;width:'+(2+k%3)+'px;height:'+(2+k%3)+'px"></span>';
+ var ttl=t('title').split('').map(function(c,k){return '<span style="animation-delay:'+(3+k*.045).toFixed(2)+'s">'+(c===' '?'&nbsp;':c)+'</span>'}).join('');
+ return '<div class="hero"><div class="bg" style="background-image:'+pat(170)+'"></div>'+STAR+ps+'<svg class="arch" viewBox="0 0 200 300"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2bb5a6"/><stop offset="1" stop-color="#1f3f8f"/></linearGradient><linearGradient id="sh" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="cp"><path d="M10 300V120Q10 50 100 6Q190 50 190 120V300Z"/></clipPath></defs><path d="M10 300V120Q10 50 100 6Q190 50 190 120V300Z" fill="url(#g)" opacity=".6" stroke="#c9a24b" stroke-width="3"/><g clip-path="url(#cp)"><rect class="shim" x="-120" y="0" width="90" height="300" fill="url(#sh)" transform="skewX(-18)"/></g><path d="M40 300V130Q40 80 100 40Q160 80 160 130V300Z" fill="#06100f" stroke="#c9a24b" stroke-width="1.5"/><circle cx="100" cy="150" r="22" fill="none" stroke="#c9a24b"/><circle cx="100" cy="150" r="10" fill="none" stroke="#2bb5a6"/></svg>'+
+ '<div class="hc"><div class="meta rise" style="animation-delay:2.8s;color:var(--au)">'+t('sub')+'</div><h1>'+ttl+'</h1><p class="rise" style="animation-delay:3.5s">'+t('intro')+'</p>'+
+ '<div class="stats rise" style="animation-delay:3.7s"><div><b data-count="8">8</b><small>'+t('sites')+'</small></div><div><b data-count="3">3</b><small>'+t('cities')+'</small></div><div><b data-count="'+(new Date().getFullYear()-1127)+'">'+(new Date().getFullYear()-1127)+'</b><small>'+t('yrs')+'</small></div></div>'+
+ '<div class="rise" style="animation-delay:3.9s"><button class="cta" data-a="tab:cat">'+t('go')+'</button><button class="cta ghost" data-a="pres">'+t('pres')+'</button><button class="cta ghost" data-a="surprise">✦ '+t('surprise')+'</button></div><div class="hint">⌄</div></div></div>'+
+ '<div class="pad2"><div class="box rv" style="margin-top:0"><small class="meta">'+t('daily')+'</small><h3 style="margin:4px 0 6px">'+d.n[li()]+'</h3><p style="margin:0 0 10px">'+d.d[li()]+'</p><button class="btn" data-a="open:'+d.id+'">'+d.n[li()]+'</button> <button class="btn" data-a="sayd">🔊 '+t('listen')+'</button></div>'+
+ '<h3 style="margin:18px 0 10px">'+t('cat')+'</h3><div class="car rv">'+M.map(function(m){return '<button class="cc" data-a="open:'+m.id+'">'+art(m)+'<b>'+m.n[li()]+'</b><small>'+t(m.c)+' · '+m.p+'</small></button>'}).join('')+'</div><div class="grid rv" style="margin-top:14px"><button class="tile" data-a="go:learn:tl">'+t('tl')+'</button><button class="tile" data-a="tab:map">'+t('map')+'</button><button class="tile" data-a="go:learn:quiz">'+t('quiz')+'</button><button class="tile" data-a="go:learn:game">'+t('game')+'</button></div></div>'};
+V.cat=function(){var ch=[['all',t('all')],['SAM',t('SAM')],['BUK',t('BUK')],['KHI',t('KHI')],['fav','♥ '+t('saved')]].map(function(c){return '<button class="chip'+(S.flt===c[0]?' on':'')+'" data-a="flt:'+c[0]+'">'+c[1]+'</button>'}).join('');
+ var so=['az','old','new','near'].map(function(k){return '<option value="'+k+'"'+(S.sort===k?' selected':'')+'>'+t('s_'+k)+'</option>'}).join('');
+ return '<div class="pad"><h2>'+t('cat')+'</h2><input id="q" type="search" placeholder="'+t('search')+'" value="'+S.qs+'"><select id="sort" aria-label="sort">'+so+'</select><div class="chips">'+ch+'</div><div id="list">'+listHTML()+'</div></div>'};
+V.map=function(){var W=400,H=300;
+ var pins=['SAM','BUK','KHI'].map(function(c){var ms=M.filter(function(m){return m.c===c}),m=ms[0],x=(m.lo-55.5)/18*W,y=(45.7-m.la)/8.7*H,on=S.city===c;
+ return '<g class="pin" data-a="city:'+c+'"><circle class="ring" cx="'+x+'" cy="'+y+'" r="14" fill="none" stroke="#c9a24b" stroke-width="2"/><circle class="ring r2" cx="'+x+'" cy="'+y+'" r="14" fill="none" stroke="#2bb5a6" stroke-width="2"/><circle cx="'+x+'" cy="'+y+'" r="'+(on?18:14)+'" fill="'+(on?'#c9a24b':'#2bb5a6')+'"/><text x="'+x+'" y="'+(y+4)+'" text-anchor="middle" style="fill:#06100f;font-weight:700">'+ms.length+'</text><text x="'+x+'" y="'+(y-22)+'" text-anchor="middle">'+t(c)+'</text></g>'}).join('');
+ var grid='';for(var lo=56;lo<=72;lo+=4)grid+='<line x1="'+(lo-55.5)/18*W+'" x2="'+(lo-55.5)/18*W+'" y1="0" y2="'+H+'" stroke="#c9a24b" opacity=".2"/><text x="'+((lo-55.5)/18*W+3)+'" y="'+(H-4)+'" style="opacity:.6">'+lo+'°E</text>';
+ for(var la=38;la<=45;la+=2)grid+='<line y1="'+(45.7-la)/8.7*H+'" y2="'+(45.7-la)/8.7*H+'" x1="0" x2="'+W+'" stroke="#c9a24b" opacity=".2"/><text x="3" y="'+((45.7-la)/8.7*H-3)+'" style="opacity:.6">'+la+'°N</text>';
+ grid+='<text x="200" y="110" text-anchor="middle" style="font:600 46px var(--serif);fill:#c9a24b;opacity:.09;letter-spacing:6px">UZBEKISTAN</text><path class="dash" d="M108 149Q150 190 198 204Q230 212 255 209" fill="none" stroke="#c9a24b" stroke-width="1.5" stroke-dasharray="4 5" opacity=".6"/>';
+ var ms=M.filter(function(m){return m.c===S.city}).map(function(m){return '<button class="card" style="padding:10px 14px;display:block" data-a="open:'+m.id+'"><h3>'+m.n[li()]+'</h3><small>'+m.la.toFixed(4)+'°N, '+m.lo.toFixed(4)+'°E</small></button>'}).join('');
+ return '<div class="pad"><h2>'+t('map')+'</h2><p class="sub">'+t('map_note')+'</p><svg viewBox="0 0 '+W+' '+H+'" width="100%" style="background:#0c211e;border:1px solid #c9a24b44;border-radius:16px">'+grid+pins+'</svg><h3 style="margin:16px 0 10px">'+t(S.city)+'</h3>'+ms+'</div>'};
+function curQ(){return QZ[S.qo[S.qi]]}
+function newQ(){S.qo=shuf(QZ.map(function(_,i){return i}));S.qi=0;S.sc=0;S.pick=-1;S.qdone=false;S.pm=shuf([0,1,2,3])}
+function newPair(){var a,b;do{a=M[Math.floor(Math.random()*M.length)];b=M[Math.floor(Math.random()*M.length)]}while(a===b||a.y===b.y);return[a,b]}
+V.learn=function(){var tabs=['tl','quiz','facts','game'].map(function(k){return '<button class="chip'+(S.sub.learn===k?' on':'')+'" data-a="sub:learn:'+k+'">'+t(k)+'</button>'}).join('');var b='',s=S.sub.learn;
+ if(s==='tl'){b='<div class="tl">'+M.slice().sort(function(a,b){return a.y-b.y}).map(function(m){return '<button class="rv" data-a="open:'+m.id+'"><b>'+m.p+'</b><br>'+m.n[li()]+'<br><small class="meta">'+t(m.c)+'</small></button>'}).join('')+'</div>'}
+ else if(s==='quiz'){if(S.qdone){b='<div class="box"><h3>'+t('score')+'</h3><p style="font-size:48px;margin:8px 0;font-family:var(--serif);color:var(--au)"><span data-count="'+S.sc+'">'+S.sc+'</span> '+t('of')+' '+QZ.length+'</p><button class="cta" data-a="qreset">'+t('again')+'</button></div>'}
+  else{var q=curQ(),ca=S.pm.indexOf(q.a);b='<div class="bar"><i style="width:'+(S.qi/QZ.length*100)+'%"></i></div><p class="meta">'+t('q')+' '+(S.qi+1)+' '+t('of')+' '+QZ.length+'</p><h3 style="font-size:22px;margin:6px 0 10px">'+q.q[li()]+'</h3><button class="btn" data-a="sayq" style="margin-bottom:4px">🔊 '+t('hear')+'</button>'+S.pm.map(function(p,j){var c='opt';if(S.pick>=0){if(j===ca)c+=' ok';else if(j===S.pick)c+=' bad'}return '<button class="'+c+'" data-a="ans:'+j+'">'+q.o[li()][p]+'</button>'}).join('')+(S.pick>=0?'<button class="cta" data-a="qnext">'+t('next')+'</button>':'')}}
+ else if(s==='facts'){var m=M[S.fi%M.length],tx=S.fk?STORY[m.id][li()]:m.d[li()];b='<div class="box"><h3>'+m.n[li()]+'</h3><p>'+tx+'</p><button class="btn" data-a="open:'+m.id+'">'+m.n[li()]+'</button> <button class="btn" data-a="sayf">🔊 '+t('listen')+'</button></div><button class="cta" data-a="nextfact">'+t('fact')+'</button>'}
+ else{var g=S.g;if(!g)g=S.g={r:0,sc:0,p:newPair(),pick:-1};
+  if(g.r>=6)b='<div class="box"><h3>'+t('score')+'</h3><p style="font-size:48px;margin:8px 0;font-family:var(--serif);color:var(--au)">'+g.sc+' '+t('of')+' 6</p><button class="cta" data-a="greset">'+t('again')+'</button></div>';
+  else{var old=g.p[0].y<g.p[1].y?0:1;b='<p class="meta">'+(g.r+1)+' '+t('of')+' 6</p><h3 style="font-size:22px;margin:4px 0 10px">'+t('older')+'</h3>'+g.p.map(function(m,j){var c='opt';if(g.pick>=0){if(j===old)c+=' ok';else if(j===g.pick)c+=' bad'}return '<button class="'+c+'" data-a="gp:'+j+'"><b>'+m.n[li()]+'</b>'+(g.pick>=0?'<br><small>'+m.p+'</small>':'')+'</button>'}).join('')+(g.pick>=0?'<p>'+(g.pick===old?t('okk'):t('nok'))+'</p><button class="cta" data-a="gnext">'+t('next')+'</button>':'')}}
+ return '<div class="pad"><h2>'+t('learn')+'</h2><div class="chips">'+tabs+'</div>'+b+'</div>'};
+function route(){var p=jr.map(byId);if(!p.length)return{o:[],km:0};var o=[p.shift()],km=0;while(p.length){var l=o[o.length-1],bi=0,bd=1e9;p.forEach(function(m,i){var d=hav(l,m);if(d<bd){bd=d;bi=i}});km+=bd;o.push(p.splice(bi,1)[0])}return{o:o,km:km}}
+V.me=function(){var tabs=['fav','jr','cmp','prog','set','about'].map(function(k){return '<button class="chip'+(S.sub.me===k?' on':'')+'" data-a="sub:me:'+k+'">'+t(k)+'</button>'}).join('');var b='',s=S.sub.me;
+ if(s==='fav'){b=fav.length?fav.map(function(i,k){return card(byId(i),k)}).join(''):'<p class="sub">'+t('empty')+'</p>'}
+ else if(s==='jr'){var r=route();b=M.map(function(m){return '<button class="chip'+(jr.indexOf(m.id)>=0?' on':'')+'" style="margin:0 6px 8px 0" data-a="jr:'+m.id+'">'+m.n[li()]+'</button>'}).join('')+(r.o.length?'<div class="box rv"><b>'+t('route')+'</b><ol style="padding-left:20px">'+r.o.map(function(m){return '<li>'+m.n[li()]+' <small class="meta">('+t(m.c)+')</small></li>'}).join('')+'</ol><b>'+t('total')+': '+Math.round(r.km)+' '+t('km')+'</b><div class="row"><button class="btn" data-a="sharej">'+t('share')+'</button></div></div>':'<p class="sub">'+t('jempty')+'</p>')}
+ else if(s==='cmp'){var A=byId(S.cmpA),B=byId(S.cmpB),op=function(v){return M.map(function(m){return '<option value="'+m.id+'"'+(m.id===v?' selected':'')+'>'+m.n[li()]+'</option>'}).join('')};
+  b='<select id="cA">'+op(S.cmpA)+'</select><select id="cB">'+op(S.cmpB)+'</select><table><tr><td></td><td><b>'+A.n[li()]+'</b></td><td><b>'+B.n[li()]+'</b></td></tr><tr><td>'+t('ct')+'</td><td>'+t(A.c)+'</td><td>'+t(B.c)+'</td></tr><tr><td>'+t('yr')+'</td><td>'+A.p+'</td><td>'+B.p+'</td></tr><tr><td>GPS</td><td>'+A.la.toFixed(3)+', '+A.lo.toFixed(3)+'</td><td>'+B.la.toFixed(3)+', '+B.lo.toFixed(3)+'</td></tr></table><p class="box">'+t('dist')+': <b>'+Math.round(hav(A,B))+' '+t('km')+'</b></p>'}
+ else if(s==='prog'){var a=[[seen.length>=3,'a1'],[fav.length>=3,'a2'],[best>=6,'a3'],[seen.length>=M.length,'a4']];
+  b='<p>'+t('viewed')+': <b>'+seen.length+'/'+M.length+'</b></p><div class="bar"><i style="width:'+(seen.length/M.length*100)+'%"></i></div><p>'+t('best')+': <b>'+best+'/'+QZ.length+'</b></p>'+a.map(function(x){return '<div class="box ach'+(x[0]?' on':'')+'"><b>'+(x[0]?'★':'☆')+'</b><span>'+t(x[1])+'</span></div>'}).join('')+(recent.length?'<h3 style="margin:16px 0 8px">'+t('recent')+'</h3>'+recent.map(function(i,k){return card(byId(i),k)}).join(''):'')}
+ else if(s==='set'){b='<div class="box"><b>'+t('tsize')+'</b><div class="row"><button class="btn" data-a="fs:-1">A−</button><span style="align-self:center">'+Math.round(fs*100)+'%</span><button class="btn" data-a="fs:1">A+</button></div></div><div class="box"><b>'+t('rate')+'</b><div class="row">'+[.8,1,1.2].map(function(r){return '<button class="btn'+(rate===r?' on':'')+'" data-a="rate:'+r+'">'+r+'×</button>'}).join('')+'</div></div>'}
+ else b='<p class="box">'+t('abt')+'</p>';
+ return '<div class="pad"><h2>'+t('me')+'</h2><div class="chips">'+tabs+'</div>'+b+'</div>'};
+var TABS=['home','cat','map','learn','me'],IC={home:'◈',cat:'▦',map:'◎',learn:'✦',me:'♥'};
+function renderNav(){var n=$('#nav');if(n.dataset.l!==L){n.dataset.l=L;n.innerHTML='<i id="ind"></i>'+TABS.map(function(k){return '<button data-a="tab:'+k+'" aria-label="'+t(k)+'"><b>'+IC[k]+'</b>'+t(k)+'</button>'}).join('')}
+ [].forEach.call(n.querySelectorAll('button'),function(b,i){b.classList.toggle('on',TABS[i]===S.tab)});$('#ind').style.transform='translateX('+TABS.indexOf(S.tab)*100+'%)'}
+function renderLang(){$('#lang').innerHTML=LANGS.map(function(l){return '<button class="'+(l===L?'on':'')+'" data-a="lang:'+l+'">'+l.toUpperCase()+'</button>'}).join('')}
+var io=null;if('IntersectionObserver' in window){document.documentElement.classList.add('io');io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{root:null,threshold:.1})}
+function countUps(){[].forEach.call(document.querySelectorAll('[data-count]'),function(el){var to=+el.dataset.count,t0=performance.now();if(RM||document.body.classList.contains('perf')){el.textContent=to;return}(function f(n){var k=Math.min(1,(n-t0)/1400);el.textContent=Math.round(to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)})(t0)})}
+function render(keep){try{var v=$('#view'),y=keep?v.scrollTop:0;v.innerHTML=V[S.tab]();v.scrollTop=y;renderNav();renderLang();document.documentElement.lang=L;
+ if(!keep){v.classList.remove('vt');void v.offsetWidth;v.classList.add('vt')}
+ if(io)[].forEach.call(v.querySelectorAll('.rv'),function(e){io.observe(e)});countUps();setTimeout(function(){S.lastFav=null},700)}catch(e){showErr(e.message)}}
+function sentHTML(arr,off){return arr.map(function(s,k){return '<span class="snt" data-s="'+(off+k)+'">'+s+' </span>'}).join('')}
+function openSheet(id,keep){var m=byId(id);mark(id);var a=ARCH[S.archI],i=li(),s1=sentences(m.d[i]),s2=sentences(STORY[id][i]);
+ var h='<div class="top"><button class="cta ghost" style="margin:0;min-height:44px" data-a="closeSheet">'+t('back')+'</button></div><div class="kbw" style="margin-top:-56px" data-a="view:'+id+'">'+art(m,'sheetart kbz')+'</div><div class="body"><h2>'+m.n[i]+'</h2><div class="meta">'+t(m.c)+' · '+m.p+' · '+m.la.toFixed(4)+'°N '+m.lo.toFixed(4)+'°E</div>'+(m.u?'<span class="badge">'+t('unesco')+'</span>':'')+
+ '<div class="row"><button class="btn gold3d" data-a="3d:'+id+'">◇ 3D ko‘rinishni ochish</button><button class="btn on" data-a="listen:'+id+'"><span class="eq"><i></i><i></i><i></i><i></i></span><span class="l1">🔊 '+t('listen')+'</span><span class="l2">■ '+t('stop')+'</span></button></div><p style="font-size:1.04em">'+sentHTML(s1,0)+'</p><p style="font-size:1.04em">'+sentHTML(s2,s1.length)+'</p>'+
+ '<div class="row"><button class="btn'+(fav.indexOf(id)>=0?' on':'')+'" data-a="favS:'+id+'">'+(fav.indexOf(id)>=0?t('unsave'):t('save'))+'</button><button class="btn'+(jr.indexOf(id)>=0?' on':'')+'" data-a="jrS:'+id+'">'+(jr.indexOf(id)>=0?t('inj'):t('addj'))+'</button><button class="btn" data-a="share:'+id+'">'+t('share')+'</button><a class="btn" style="display:inline-flex;align-items:center;color:inherit;text-decoration:none" target="_blank" rel="noopener" href="https://maps.apple.com/?ll='+m.la+','+m.lo+'&q='+encodeURIComponent(m.n[0])+'">'+t('maps')+'</a></div>'+
+ '<h3 style="margin:18px 0 8px">'+t('arch')+'</h3><div class="chips">'+ARCH.map(function(x,k){return '<button class="chip'+(k===S.archI?' on':'')+'" data-a="arch:'+k+':'+id+'">'+x[0][i]+'</button>'}).join('')+'</div><p class="box">'+a[1][i]+'</p><h3 style="margin:18px 0 8px">'+t('notes')+'</h3><textarea id="nt" data-id="'+id+'" rows="3" placeholder="'+t('notesph')+'">'+(notes[id]||'')+'</textarea></div>';
+ var sh=$('#sheet'),y=sh.scrollTop;sh.innerHTML=h;sh.dataset.id=id;if(!sh.classList.contains('on'))sh.classList.add('on');sh.scrollTop=keep?y:0}
+function openDiorama(id){
+ var m=byId(id),v=$('#viewer'),ry=-18;
+ v.className='on diorama';
+ v.innerHTML='<div class="top"><button class="cta ghost" style="margin:0" data-a="closeViewer">✕ '+t('close')+'</button></div>'+
+ '<div class="d3d-head"><div class="eyebrow">DIGITAL HERITAGE · 3D EXHIBIT</div><h2>'+m.n[li()]+'</h2><p>'+t(m.c)+' · '+m.p+'</p></div>'+
+ '<div class="d3d-stage" id="d3stage"><div class="d3d-halo"></div><div class="d3d-floor"></div><div class="d3d-object" id="d3object"><div class="layer base"></div><div class="layer body"></div><div class="layer side left"></div><div class="layer side right"></div><div class="layer portal"></div><div class="layer dome"></div><div class="layer spire"></div><div class="layer ornament"></div></div><div class="d3d-caption">DRAG TO ROTATE · '+m.n[li()]+'</div></div>'+
+ '<div class="d3d-controls"><button data-a="d3rotate:-25">↶</button><button data-a="d3rotate:0">◎</button><button data-a="d3rotate:25">↷</button></div><div class="d3d-note">Interaktiv 3D-uslubidagi konsept maket. Bu fotogrammetrik tarixiy rekonstruksiya emas.</div>';
+ v.dataset.d3id=id;v.dataset.ry=String(ry);var obj=$('#d3object'),stage=$('#d3stage'),drag=false,sx=0,start=ry;
+ function paint(){obj.style.setProperty('--ry',ry+'deg');v.dataset.ry=String(ry)}
+ stage.addEventListener('pointerdown',function(e){drag=true;sx=e.clientX;start=ry;stage.setPointerCapture(e.pointerId)});
+ stage.addEventListener('pointermove',function(e){if(!drag)return;ry=start+(e.clientX-sx)*.65;paint()});
+ stage.addEventListener('pointerup',function(){drag=false});stage.addEventListener('pointercancel',function(){drag=false});paint();
+}
+function openViewer(i,dir){S.vi=(i+M.length)%M.length;var m=M[S.vi],v=$('#viewer');v.className='on';v.innerHTML='<div class="top"><button class="cta ghost" style="margin:0" data-a="closeViewer">✕ '+t('close')+'</button></div><div style="height:calc(100dvh - var(--st) - var(--sb) - 150px);margin-top:-50px;overflow:hidden" id="vimg" class="'+(dir>0?'sll':dir<0?'slr':'')+'">'+art(m,'')+'</div><div style="padding:12px 18px calc(var(--sb) + 12px);display:flex;align-items:center;justify-content:space-between"><button class="btn" data-a="vprev" aria-label="prev">‹</button><div style="text-align:center"><b>'+m.n[li()]+'</b><br><small class="meta">'+(S.vi+1)+'/'+M.length+'</small></div><button class="btn" data-a="vnext" aria-label="next">›</button></div>';v.classList.add('on');
+ var sx=0,im=$('#vimg');im.addEventListener('touchstart',function(e){sx=e.touches[0].clientX},{passive:true});im.addEventListener('touchend',function(e){var d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>50)openViewer(S.vi+(d<0?1:-1),d<0?1:-1)},{passive:true})}
+function pres(on){var p=$('#pres');clearTimeout(S.pt);stopSpeech();if(!on){p.classList.remove('on');return}
+ S.pi=0;
+ function draw(){var m=M[S.pi%M.length],dots=M.map(function(_,k){return '<i class="'+(k===S.pi%M.length?'on':'')+'"></i>'}).join('');p.innerHTML='<div class="top"><button class="cta ghost'+(S.narr?'':' dim')+'" style="margin:0 8px 0 0" data-a="pnarr">🔊 '+t('narr')+'</button><button class="cta ghost" style="margin:0" data-a="presClose">✕ '+t('close')+'</button></div><div class="kbw fadein" style="margin-top:-56px;height:54vh">'+art(m,'kbz')+'</div><div class="body fadein"><h2>'+m.n[li()]+'</h2><div class="meta">'+t(m.c)+' · '+m.p+'</div><p style="font-size:1.1em">'+m.d[li()]+'</p><div class="dots">'+dots+'</div></div>';mark(m.id)}
+ function go(){if(!p.classList.contains('on'))return;var m=M[S.pi%M.length];
+  var adv=function(){if(!p.classList.contains('on'))return;S.pi++;draw();go()};
+  if(S.narr&&speechOK())speak([m.n[li()]].concat(sentences(m.d[li()])).concat(sentences(STORY[m.id][li()])),null,function(ok){if(!p.classList.contains('on'))return;S.pt=setTimeout(adv,ok?1200:5000)});
+  else S.pt=setTimeout(adv,8000)}
+ p.classList.add('on');draw();go();p._go=go;p._draw=draw}
+function answer(j){if(S.pick>=0)return;S.pick=j;var ok=S.pm[j]===curQ().a;if(ok)S.sc++;render(true)}
+function sayList(list,hl){speak(list,hl)}
+function needPos(cb){if(pos)return cb();if(!navigator.geolocation){toast(t('geoerr'));S.sort='az';return render(true)}navigator.geolocation.getCurrentPosition(function(p){pos={la:p.coords.latitude,lo:p.coords.longitude};cb()},function(){toast(t('geoerr'));S.sort='az';render(true)},{timeout:8000,maximumAge:600000})}
+function setFs(v){fs=Math.max(.85,Math.min(1.3,Math.round(v*100)/100));LS.s('fs',fs);document.body.style.setProperty('--fs',fs)}
+function act(a){var p=a.split(':'),k=p[0],v=p[1];
+ switch(k){
+ case'tab':S.tab=v;pres(false);stopSpeech();render();break;
+ case'go':S.tab=v;S.sub[v]=p[2];if(p[2]==='quiz'&&!S.qo.length)newQ();render();break;
+ case'lang':L=v;LS.s('lang',v);stopSpeech();render(true);if($('#sheet').classList.contains('on'))openSheet($('#sheet').dataset.id,true);if($('#viewer').classList.contains('on'))openViewer(S.vi);if($('#pres').classList.contains('on'))pres(true);break;
+ case'flt':S.flt=v;render(true);break;
+ case'open':openSheet(v);break;
+ case'closeSheet':stopSpeech();$('#sheet').classList.remove('on');render(true);break;
+ case'fav':toggle(fav,v,'fav');S.lastFav=v;if(S.tab==='cat')$('#list').innerHTML=listHTML();else render(true);break;
+ case'favS':toggle(fav,v,'fav');openSheet(v,true);break;
+ case'jrS':toggle(jr,v,'jr');openSheet(v,true);break;
+ case'jr':toggle(jr,v,'jr');render(true);break;
+ case'arch':S.archI=+v;openSheet(p[2],true);break;
+ case'city':S.city=v;render(true);break;
+ case'sub':S.sub[v]=p[2];if(p[2]==='quiz'&&!S.qo.length)newQ();render();break;
+ case'ans':answer(+v);break;
+ case'qnext':if(S.qi+1>=QZ.length){S.qdone=true;if(S.sc>best){best=S.sc;LS.s('best',best)}}else{S.qi++;S.pick=-1;S.pm=shuf([0,1,2,3])}render();break;
+ case'qreset':newQ();render();break;
+ case'sayq':var q=curQ();speak([q.q[li()]].concat(S.pm.map(function(x){return q.o[li()][x]})));break;
+ case'nextfact':S.fi=Math.floor(Math.random()*M.length);S.fk=Math.round(Math.random());render(true);break;
+ case'sayf':var fm=M[S.fi%M.length];speak([fm.n[li()]].concat(sentences(S.fk?STORY[fm.id][li()]:fm.d[li()])));break;
+ case'sayd':var dm=M[Math.floor(Date.now()/864e5)%M.length];speak([dm.n[li()]].concat(sentences(dm.d[li()])));break;
+ case'gp':if(S.g.pick<0){S.g.pick=+v;var o=S.g.p[0].y<S.g.p[1].y?0:1;if(+v===o)S.g.sc++;render(true)}break;
+ case'gnext':S.g.r++;S.g.pick=-1;S.g.p=newPair();render(true);break;
+ case'greset':S.g=null;render(true);break;
+ case'listen':if(document.body.classList.contains('speaking')){stopSpeech();break}var m=byId(v),i=li(),s1=sentences(m.d[i]),s2=sentences(STORY[v][i]);speak([m.n[i]].concat(s1,s2),function(k2){hlSet(k2-1)});break;
+ case'share':var sm=byId(v),sd={title:sm.n[li()],text:sm.d[li()],url:location.href.split('#')[0]};if(navigator.share){navigator.share(sd).catch(function(){})}else{try{navigator.clipboard.writeText(sd.title+' — '+sd.url);toast(t('copied'))}catch(e){toast(sd.url)}}break;
+ case'sharej':var rr=route(),tx=rr.o.map(function(m){return m.n[li()]}).join(' → ')+' ('+Math.round(rr.km)+' '+t('km')+')';if(navigator.share)navigator.share({title:t('jr'),text:tx}).catch(function(){});else{try{navigator.clipboard.writeText(tx);toast(t('copied'))}catch(e){toast(tx)}}break;
+ case'surprise':openSheet(M[Math.floor(Math.random()*M.length)].id);break;
+ case'fs':setFs(fs+.1*(+v));render(true);break;
+ case'rate':rate=+v;LS.s('rate',rate);render(true);break;
+ case'view':openViewer(M.indexOf(byId(v)));break;
+ case'3d':openDiorama(v);break;
+ case'd3rotate':var ob=$('#d3object'),vv=$('#viewer');if(ob&&vv){var ang=(+v===0?0:+(vv.dataset.ry||0)+(+v));vv.dataset.ry=String(ang);ob.style.setProperty('--ry',ang+'deg')}break;
+ case'closeViewer':$('#viewer').classList.remove('on');break;
+ case'vprev':openViewer(S.vi-1,-1);break;case'vnext':openViewer(S.vi+1,1);break;
+ case'pres':pres(true);break;case'presClose':pres(false);break;
+ case'pnarr':S.narr=!S.narr;var pp=$('#pres');clearTimeout(S.pt);stopSpeech();pp._draw();pp._go();break}}
+document.addEventListener('click',function(e){var el=e.target.closest('[data-a]');if(!el)return;if(el.closest('#fps'))return;try{act(el.getAttribute('data-a'))}catch(x){showErr(x.message)}});
+document.addEventListener('input',function(e){if(e.target.id==='q'){S.qs=e.target.value;$('#list').innerHTML=listHTML()}if(e.target.id==='nt'){notes[e.target.dataset.id]=e.target.value;LS.s('notes',notes)}});
+document.addEventListener('change',function(e){var i=e.target.id;if(i==='cA'){S.cmpA=e.target.value;render(true)}if(i==='cB'){S.cmpB=e.target.value;render(true)}if(i==='sort'){S.sort=e.target.value;if(S.sort==='near')needPos(function(){render(true)});else render(true)}});
+var praf=0;function par(x,y){if(S.tab!=='home'||praf||RM)return;praf=requestAnimationFrame(function(){praf=0;var h=document.querySelector('.hero');if(!h)return;h.style.setProperty('--px',(x/innerWidth-.5).toFixed(3));h.style.setProperty('--py',(y/innerHeight-.5).toFixed(3))})}
+document.addEventListener('touchmove',function(e){par(e.touches[0].clientX,e.touches[0].clientY)},{passive:true});document.addEventListener('mousemove',function(e){par(e.clientX,e.clientY)},{passive:true});
+if(speechOK()&&speechSynthesis.addEventListener)speechSynthesis.addEventListener('voiceschanged',function(){});
+
+/* FPS monitor — measured from requestAnimationFrame timestamps */
+function fpsMonitor(){var box=$('#fps'),minimized=LS.g('fpsmin',false),perf=LS.g('perf',false),N=90,ft=[],last=0,t0=0,frames=0,cvs,ctx,tick=0;
+ box.innerHTML='<span class="mini" id="fm" role="button" tabindex="0">FPS …</span><div class="full"><div id="ft">FPS …</div><canvas id="fc" width="300" height="60"></canvas><div class="br"><button id="fb1">–</button><button id="fb2"></button></div></div>';
+ cvs=$('#fc');ctx=cvs.getContext('2d');
+ function apply(){box.classList.toggle('min',minimized);document.body.classList.toggle('fmin',minimized);document.body.classList.toggle('perf',perf);$('#fb2').textContent=(perf?'⚡ ON':'⚡ OFF');LS.s('fpsmin',minimized);LS.s('perf',perf)}
+ $('#fb1').onclick=function(){minimized=true;apply()};$('#fm').onclick=function(){minimized=false;apply()};$('#fb2').onclick=function(){perf=!perf;apply()};apply();
+ function loop(ts){if(last){var d=ts-last;if(d>0&&d<1000){ft.push(d);if(ft.length>N)ft.shift();frames++}}else t0=ts;last=ts;tick++;
+  if(tick%6===0&&ft.length>2){var rec=ft.slice(-20),cur=1000/(rec.reduce(function(a,b){return a+b},0)/rec.length),all=ft.map(function(d){return 1000/d}),mn=Math.min.apply(null,all),mx=Math.max.apply(null,all),avg=frames/((ts-t0)/1000);
+   $('#fm').textContent='FPS '+Math.round(cur);
+   if(!minimized){$('#ft').innerHTML='FPS '+cur.toFixed(0)+' · avg '+avg.toFixed(0)+'<br>'+(1000/cur).toFixed(1)+' ms · min '+mn.toFixed(0)+' · max '+mx.toFixed(0);
+    ctx.clearRect(0,0,300,60);ctx.strokeStyle='#2bb5a6';ctx.beginPath();all.forEach(function(f,i){var x=i/(N-1)*300,y=60-Math.min(f,120)/120*58;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke()}}
+  requestAnimationFrame(loop)}
+ requestAnimationFrame(loop)}
+setFs(fs);newQ();try{$('#ss').textContent=t('sub')}catch(e){}
+try{render();}catch(e){showErr(e.message)}
+setTimeout(function(){var sp=$('#splash');if(sp)sp.classList.add('hide')},3600);$('#splash').addEventListener('click',function(){this.classList.add('hide')});
+try{fpsMonitor()}catch(e){showErr(e.message)}
+window.__museum={errs:function(){return errs}};
+})();
+</script></body></html>
